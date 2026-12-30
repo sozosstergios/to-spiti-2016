@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8">
+<title>Το σπίτι του 2016</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#a9d0ee;color:#2c2320;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+form{width:min(100%,380px);background:#fff;border-radius:18px;padding:26px 22px 22px}
+h1{font-size:25px;line-height:1.2;margin:0 0 6px}
+p{margin:0 0 18px}
+label{display:block;font-weight:600;margin-bottom:6px}
+input{width:100%;font:inherit;padding:13px 14px;border:2px solid #8b817c;border-radius:12px;color:inherit;background:#fff}
+input:focus{outline:3px solid #b7462e55;border-color:#b7462e}
+button{width:100%;margin-top:14px;font:inherit;font-weight:700;padding:14px;border:0;border-radius:12px;background:#b7462e;color:#fff;cursor:pointer}
+button:focus-visible{outline:3px solid #2c2320;outline-offset:2px}
+button:disabled{opacity:.6;cursor:default}
+#m{min-height:1.5em;margin:12px 0 0;font-weight:600}#m.e{color:#a12a14}
+</style></head><body>
+<form id="f"><h1>Το σπίτι του 2016</h1><p>Ανοίγει μόνο με τον κωδικό της οικογένειας.</p>
+<label for="p">Κωδικός</label><input id="p" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+<button id="b">Άνοιξε</button><p id="m" role="status"></p></form>
+<script>
+const C={"salt": "7Nlg+m1mDccrRBAeCWI9tg==", "it": 600000, "chk": "T4c9Ka/02bgkU8OmDrNWt9YSF03Pp8NgCMiqv+Ss", "parts": [["d0.bin", 3300028], ["d1.bin", 3300028], ["d2.bin", 3300028], ["d3.bin", 3300028], ["d4.bin", 2585585]], "total": 15785697}, $=i=>document.getElementById(i), un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)), te=new TextEncoder(), K='spiti2016';
+const say=(t,e)=>{ $('m').textContent=t; $('m').className=e?'e':''; };
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ς/g,'σ').replace(/[^a-zα-ω0-9]/g,'');
+const open_=(k,b,i)=>crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:te.encode('c'+i)},k,b.subarray(12)).then(x=>new Uint8Array(x));
+const imp=r=>crypto.subtle.importKey('raw',r,'AES-GCM',false,['decrypt']);
+async function go(raw){
+  const k=await imp(raw); await open_(k,un(C.chk),'k');
+  try{ localStorage.setItem(K,btoa(String.fromCharCode(...raw))) }catch(e){}
+  let n=0; const A=await Promise.all(C.parts.map(async([f,size],i)=>{ const r=await fetch(f); if(!r.ok) throw new Error('net'); const rd=r.body.getReader(),b=new Uint8Array(size); let o=0; for(;;){ const {done,value}=await rd.read(); if(done) break; b.set(value,o); o+=value.length; n+=value.length; say('Κατεβαίνει το σπίτι… '+Math.min(99,Math.floor(n/C.total*100))+'%'); } if(o!==size) throw new Error('net'); return open_(k,b,i); }));
+  const B=new Uint8Array(A.reduce((s,a)=>s+a.length,0)); let o=0; for(const a of A){ B.set(a,o); o+=a.length; }
+  const h=new DataView(B.buffer).getUint32(0), F=JSON.parse(new TextDecoder().decode(B.subarray(4,4+h))), W=window.fetch.bind(window);
+  window.fetch=(u,...r)=>{ const f=F[u]; return f?Promise.resolve(new Response(B.slice(4+h+f[0],4+h+f[0]+f[1]))):W(u,...r); };
+  const d=F['index.html'], html=new TextDecoder().decode(B.subarray(4+h+d[0],4+h+d[0]+d[1])); document.open(); document.write(html); document.close();
+}
+const fail=e=>{ $('b').disabled=false; if(e&&e.name==='OperationError'){ try{localStorage.removeItem(K)}catch(_){} say('Λάθος κωδικός. Δοκίμασε να τον αντιγράψεις από το μήνυμα.',1); } else say('Δεν φόρτωσε. Έλεγξε τη σύνδεση και δοκίμασε ξανά.',1); };
+$('f').onsubmit=async e=>{ e.preventDefault(); const v=norm($('p').value); if(!v) return say('Γράψε τον κωδικό.',1); $('b').disabled=true; say('Ανοίγει…');
+  try{ const b=await crypto.subtle.importKey('raw',te.encode(v),'PBKDF2',false,['deriveBits']); await go(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:un(C.salt),iterations:C.it},b,256))); }catch(x){ fail(x); } };
+let s=null; try{ s=localStorage.getItem(K) }catch(e){} if(s){ $('b').disabled=true; say('Ανοίγει…'); go(un(s)).catch(fail); }
+</script></body></html>
