@@ -21,7 +21,7 @@ button:disabled{opacity:.6;cursor:default}
 <label for="p">Κωδικός</label><input id="p" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
 <button id="b">Άνοιξε</button><p id="m" role="status"></p></form>
 <script>
-const C={"salt": "7Nlg+m1mDccrRBAeCWI9tg==", "it": 600000, "chk": "T4c9Ka/02bgkU8OmDrNWt9YSF03Pp8NgCMiqv+Ss", "parts": [["d0.bin", 3300028], ["d1.bin", 3300028], ["d2.bin", 3300028], ["d3.bin", 3300028], ["d4.bin", 2585585]], "total": 15785697}, $=i=>document.getElementById(i), un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)), te=new TextEncoder(), K='spiti2016';
+const C={"salt": "7Nlg+m1mDccrRBAeCWI9tg==", "it": 600000, "chk": "XFmqBAET9QmMg3BPEvuMgYuYM9uepgHSTYly8dIN", "parts": [["d0.bin", 3300028], ["d1.bin", 3300028], ["d2.bin", 3300028], ["d3.bin", 3300028], ["d4.bin", 3300028], ["d5.bin", 1245087]], "total": 17745227}, $=i=>document.getElementById(i), un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)), te=new TextEncoder(), K='spiti2016';
 const say=(t,e)=>{ $('m').textContent=t; $('m').className=e?'e':''; };
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ς/g,'σ').replace(/[^a-zα-ω0-9]/g,'');
 const open_=(k,b,i)=>crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:te.encode('c'+i)},k,b.subarray(12)).then(x=>new Uint8Array(x));
